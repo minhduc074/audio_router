@@ -1,0 +1,110 @@
+<Window x:Class="AudioRouter.Views.RuleEditorDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AudioRouter"
+        Width="620" Height="700"
+        MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True">
+    <Grid Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText" Grid.Row="0" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,14">
+            <TextBlock x:Name="NameLabel" Margin="0,0,0,6" Foreground="{DynamicResource TextDimBrush}" FontSize="12" />
+            <TextBox x:Name="NameBox" Style="{StaticResource InputStyle}" />
+            <TextBlock x:Name="NameHint" Margin="2,5,0,0" Foreground="{DynamicResource TextDimBrush}" FontSize="11" />
+        </StackPanel>
+
+        <TextBlock x:Name="AppsLabel" Grid.Row="2" Margin="0,0,0,6" Foreground="{DynamicResource TextDimBrush}" FontSize="12" />
+
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="8" MinHeight="96">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="AppsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                                        CornerRadius="7" Padding="8,6" Margin="0,0,0,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Source="{Binding Icon}" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource TextDimBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE711;" Tag="{Binding}" Click="RemoveApp_Click" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="NoAppsText" Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="4" Margin="0,10,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="AppPicker" Grid.Column="0" Style="{StaticResource ComboStyle}" DisplayMemberPath="Label" />
+            <Button x:Name="AddAppButton" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="AddApp_Click" />
+            <Button x:Name="BrowseButton" Grid.Column="2" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="Browse_Click" />
+        </Grid>
+
+        <StackPanel Grid.Row="5" Margin="0,0,0,12">
+            <TextBlock x:Name="OutputLabel" Margin="0,0,0,6" Foreground="{DynamicResource TextDimBrush}" FontSize="12" />
+            <ComboBox x:Name="OutputCombo" Style="{StaticResource ComboStyle}" DisplayMemberPath="Label" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="6" Margin="0,0,0,14">
+            <TextBlock x:Name="InputLabel" Margin="0,0,0,6" Foreground="{DynamicResource TextDimBrush}" FontSize="12" />
+            <ComboBox x:Name="InputCombo" Style="{StaticResource ComboStyle}" DisplayMemberPath="Label" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="7" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal">
+                <CheckBox x:Name="VolumeCheck" Style="{StaticResource CheckStyle}" VerticalAlignment="Center" />
+                <TextBlock x:Name="VolumeValue" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextDimBrush}" />
+            </StackPanel>
+            <Slider x:Name="VolumeSlider" Style="{StaticResource SliderStyle}" Margin="2,8,2,6" Maximum="100" Minimum="0" />
+            <CheckBox x:Name="MuteCheck" Style="{StaticResource CheckStyle}" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" Visibility="Collapsed" TextWrapping="Wrap" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="CancelButton" Style="{StaticResource GhostButton}" Click="Cancel_Click" MinWidth="84" />
+                <Button x:Name="SaveButton" Style="{StaticResource PrimaryButton}" Click="Save_Click" Margin="8,0,0,0" MinWidth="96" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
