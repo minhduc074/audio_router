@@ -111,3 +111,7 @@ tests\AudioRouter.SelfTest\bin\Debug\net8.0-windows\AudioRouter.SelfTest.exe --p
 - Device ID truyền cho policy: `\\?\SWD#MMDEVAPI#<endpointId>#e6327cad-dcec-4949-ae8a-991e976a79d2` (render) hoặc `#2eef81be-33fa-4800-9670-1cd474972c3f` (capture).
 - `SetPersistedDefaultAudioEndpoint` được gọi cho cả 3 role (Console, Multimedia, Communications), có Get trước để bỏ qua nếu đã đúng, và ghi nhớ `pid → endpoint` để dedupe.
 - Toàn bộ COM Core Audio chạy trên một thread MTA riêng của `RoutingEngine`; UI chỉ đọc snapshot bất biến và gửi lệnh qua queue.
+
+## Giấy phép (License)
+
+**Chỉ được sử dụng phi thương mại.** Phát hành theo [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — xem file [LICENSE](LICENSE). Sử dụng cho mục đích thương mại cần sự cho phép bằng văn bản của tác giả.
