@@ -7,3 +7,4 @@ publish_install/
 *.corrupt-*.json
 tools/cache/
 installer/*.exe
+installer/*.zip
