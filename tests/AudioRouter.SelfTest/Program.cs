@@ -23,6 +23,16 @@ internal static class Program
             return ChromeProbe.Run(args);
         }
 
+        if (args.Contains("--voldiag"))
+        {
+            return VolDiag.Run();
+        }
+
+        if (args.Contains("--voltest"))
+        {
+            return VolTest.Run();
+        }
+
         if (args.Contains("--diag-engine"))
         {
             var dir = Path.Combine(Path.GetTempPath(), "audiorouter_diag_" + Guid.NewGuid().ToString("N"));
@@ -451,5 +461,113 @@ internal static class Probe
         }
 
         throw new FileNotFoundException("AudioRouter.ToneGen.exe not found. Build tests/AudioRouter.ToneGen first.");
+    }
+}
+
+internal static class VolDiag
+{
+    public static int Run()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        foreach (var flow in new[] { DataFlow.Render, DataFlow.Capture })
+        {
+            Console.WriteLine($"== {flow} endpoints ==");
+            foreach (var device in enumerator.EnumerateAudioEndPoints(flow, DeviceState.Active))
+            {
+                using (device)
+                {
+                    float master = -1; bool muted = false;
+                    try { master = device.AudioEndpointVolume.MasterVolumeLevelScalar; muted = device.AudioEndpointVolume.Mute; } catch { }
+                    bool isDefault = false;
+                    try
+                    {
+                        var def = enumerator.GetDefaultAudioEndpoint(flow, NAudio.CoreAudioApi.Role.Multimedia);
+                        isDefault = def.ID == device.ID;
+                        def.Dispose();
+                    }
+                    catch { }
+                    Console.WriteLine($"  {device.FriendlyName} | master={(master < 0 ? "?" : (master * 100).ToString("0") + "%")} mute={muted}{(isDefault ? " [DEFAULT]" : "")}");
+                    try
+                    {
+                        var manager = device.AudioSessionManager;
+                        manager.RefreshSessions();
+                        var sessions = manager.Sessions;
+                        for (var i = 0; i < sessions.Count; i++)
+                        {
+                            var control = sessions[i];
+                            try
+                            {
+                                if (control.State == AudioSessionState.AudioSessionStateExpired) continue;
+                                var pid = control.GetProcessID;
+                                string proc = pid == 0 ? "SystemSounds" : "?";
+                                try { if (pid != 0) proc = Process.GetProcessById((int)pid).ProcessName; } catch { }
+                                float vol = -1; bool smute = false;
+                                try { vol = control.SimpleAudioVolume.Volume; smute = control.SimpleAudioVolume.Mute; } catch { }
+                                Console.WriteLine($"    session pid={pid} {proc} state={control.State} vol={(vol < 0 ? "?" : (vol * 100).ToString("0") + "%")} mute={smute}");
+                            }
+                            catch { }
+                            finally { control.Dispose(); }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"    [sessions failed: {ex.Message}]");
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+}
+
+internal static class VolTest
+{
+    public static int Run()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        using var target = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, NAudio.CoreAudioApi.Role.Multimedia);
+        var id = target.ID;
+        var originalVolume = target.AudioEndpointVolume.MasterVolumeLevelScalar;
+        var originalMute = target.AudioEndpointVolume.Mute;
+        Console.WriteLine($"target: {target.FriendlyName} vol={originalVolume * 100:0}% mute={originalMute}");
+
+        var dir = Path.Combine(Path.GetTempPath(), "audiorouter_voltest_" + Guid.NewGuid().ToString("N"));
+        var config = new AudioRouter.Core.Storage.ConfigService(dir);
+        using var engine = new AudioRouter.Core.Routing.RoutingEngine(config);
+        engine.Start();
+        Thread.Sleep(800);
+
+        var failures = 0;
+        try
+        {
+            engine.SetDeviceVolume(id, 0.57f);
+            Thread.Sleep(700);
+            var readBack = target.AudioEndpointVolume.MasterVolumeLevelScalar;
+            var ok = Math.Abs(readBack - 0.57f) < 0.03f;
+            Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  SetDeviceVolume 0.57 -> read {readBack * 100:0}%");
+            if (!ok) failures++;
+
+            engine.SetDeviceMuted(id, true);
+            Thread.Sleep(700);
+            var muted = target.AudioEndpointVolume.Mute;
+            Console.WriteLine($"{(muted ? "PASS" : "FAIL")}  SetDeviceMuted true -> mute={muted}");
+            if (!muted) failures++;
+
+            engine.SetDeviceMuted(id, false);
+            engine.SetDeviceVolume(id, originalVolume);
+            Thread.Sleep(700);
+            var restored = target.AudioEndpointVolume.MasterVolumeLevelScalar;
+            var restoredOk = Math.Abs(restored - originalVolume) < 0.03f && !target.AudioEndpointVolume.Mute;
+            Console.WriteLine($"{(restoredOk ? "PASS" : "FAIL")}  restore -> vol={restored * 100:0}% mute={target.AudioEndpointVolume.Mute}");
+            if (!restoredOk) failures++;
+        }
+        finally
+        {
+            try { target.AudioEndpointVolume.MasterVolumeLevelScalar = originalVolume; target.AudioEndpointVolume.Mute = originalMute; } catch { }
+            try { Directory.Delete(dir, true); } catch { }
+        }
+
+        Console.WriteLine(failures == 0 ? "VOLTEST: all passed" : $"VOLTEST: {failures} failed");
+        return failures == 0 ? 0 : 1;
     }
 }

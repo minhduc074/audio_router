@@ -14,7 +14,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>AudioRouter</AssemblyName>
     <RootNamespace>AudioRouter</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <AssemblyTitle>AudioRouter</AssemblyTitle>
     <Product>AudioRouter</Product>
   </PropertyGroup>

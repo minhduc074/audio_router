@@ -8,6 +8,8 @@ public sealed class AudioDeviceInfo
     public string Name { get; init; } = string.Empty;
     public AudioFlow Flow { get; init; }
     public bool IsDefault { get; init; }
+    public float MasterVolume { get; set; } = 1f;
+    public bool MasterMuted { get; set; }
 }
 
 public sealed class DeviceSnapshot

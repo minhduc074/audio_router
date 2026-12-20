@@ -46,12 +46,26 @@ public sealed class AudioDeviceService : IDisposable, IMMNotificationClient
                     {
                         var id = device.ID;
                         var name = device.FriendlyName;
+                        var volume = 1f;
+                        var muted = false;
+                        try
+                        {
+                            volume = device.AudioEndpointVolume.MasterVolumeLevelScalar;
+                            muted = device.AudioEndpointVolume.Mute;
+                        }
+                        catch
+                        {
+                            // some endpoints do not expose a volume control
+                        }
+
                         into.Add(new AudioDeviceInfo
                         {
                             Id = id,
                             Name = name,
                             Flow = flow,
                             IsDefault = string.Equals(id, defaultId, StringComparison.OrdinalIgnoreCase),
+                            MasterVolume = volume,
+                            MasterMuted = muted,
                         });
                     }
                     catch
@@ -64,6 +78,51 @@ public sealed class AudioDeviceService : IDisposable, IMMNotificationClient
         catch (Exception ex)
         {
             FileLog.Warn($"Enumerate {flow} endpoints failed: {ex.Message}");
+        }
+    }
+
+    // Re-reads the master volume/mute of every device in the snapshot in place; volume changes
+    // do not raise topology notifications, so the engine calls this on its regular tick.
+    public void UpdateVolumes(DeviceSnapshot snapshot)
+    {
+        foreach (var info in snapshot.Devices)
+        {
+            try
+            {
+                using var device = _enumerator.GetDevice(info.Id);
+                info.MasterVolume = device.AudioEndpointVolume.MasterVolumeLevelScalar;
+                info.MasterMuted = device.AudioEndpointVolume.Mute;
+            }
+            catch
+            {
+                // endpoint vanished or has no volume control
+            }
+        }
+    }
+
+    public void SetMasterVolume(string deviceId, float volume)
+    {
+        try
+        {
+            using var device = _enumerator.GetDevice(deviceId);
+            device.AudioEndpointVolume.MasterVolumeLevelScalar = Math.Clamp(volume, 0f, 1f);
+        }
+        catch (Exception ex)
+        {
+            FileLog.Warn($"SetMasterVolume {deviceId} failed: {ex.Message}");
+        }
+    }
+
+    public void SetMasterMuted(string deviceId, bool muted)
+    {
+        try
+        {
+            using var device = _enumerator.GetDevice(deviceId);
+            device.AudioEndpointVolume.Mute = muted;
+        }
+        catch (Exception ex)
+        {
+            FileLog.Warn($"SetMasterMuted {deviceId} failed: {ex.Message}");
         }
     }
 

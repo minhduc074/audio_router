@@ -111,6 +111,16 @@ public sealed class RoutingEngine : IDisposable
         Enqueue(() => _sessions?.SetMute(pid, flow, muted));
     }
 
+    public void SetDeviceVolume(string deviceId, float volume)
+    {
+        Enqueue(() => _devices?.SetMasterVolume(deviceId, volume));
+    }
+
+    public void SetDeviceMuted(string deviceId, bool muted)
+    {
+        Enqueue(() => _devices?.SetMasterMuted(deviceId, muted));
+    }
+
     private void Enqueue(Action action)
     {
         if (_disposed)
@@ -199,6 +209,7 @@ public sealed class RoutingEngine : IDisposable
         }
 
         _sessions!.Scan(_deviceSnapshot, samplePeaks: _uiActive && settings.ShowPeaks);
+        _devices!.UpdateVolumes(_deviceSnapshot);
         var handles = _sessions.Handles;
 
         var groups = new Dictionary<(uint Pid, AudioFlow Flow), List<SessionHandle>>();

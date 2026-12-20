@@ -63,7 +63,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Mixer_Active"] = ("Active", "Đang phát"),
         ["Mixer_Idle"] = ("Idle", "Chờ"),
         ["Devices_Title"] = ("Audio devices", "Thiết bị âm thanh"),
-        ["Devices_Subtitle"] = ("Active playback and recording endpoints. A route stays inactive while its device is unplugged and resumes when it returns.", "Các thiết bị phát và thu đang hoạt động. Rule sẽ tạm ngưng khi thiết bị rút ra và tự áp dụng lại khi cắm vào."),
+        ["Devices_Subtitle"] = ("Active playback and recording endpoints, with per-device master volume (Windows volume keys only control the default device). A route stays inactive while its device is unplugged and resumes when it returns.", "Các thiết bị phát và thu đang hoạt động, kèm âm lượng tổng từng thiết bị (phím volume của Windows chỉ chỉnh thiết bị mặc định). Rule sẽ tạm ngưng khi thiết bị rút ra và tự áp dụng lại khi cắm vào."),
         ["Devices_Output"] = ("Playback devices", "Thiết bị phát"),
         ["Devices_Input"] = ("Recording devices", "Thiết bị thu"),
         ["Devices_Default"] = ("Default", "Mặc định"),
